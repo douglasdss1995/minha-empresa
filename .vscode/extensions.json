@@ -5,6 +5,8 @@
         "ms-python.vscode-python-envs",
         "njpwerner.autodocstring",
         "batisteo.vscode-django",
-        "charliermarsh.ruff"
+        "charliermarsh.ruff",
+        "takumii.markdowntable",
+        "yzhang.markdown-all-in-one"
     ]
 }
