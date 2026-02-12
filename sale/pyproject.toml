@@ -1,0 +1,127 @@
+[project]
+name = "sales"
+version = "0.1.0"
+description = "Sistema para administração de vendas"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "django>=6.0.2",
+    "django-filter>=25.2",
+    "djangorestframework>=3.16.1",
+    "drf-spectacular>=0.29.0",
+    "psycopg[binary]>=3.3.2",
+    "pydantic-settings>=2.12.0",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs>=5.2.9",
+    "djangorestframework-stubs>=3.16.8",
+    "ruff>=0.15.0",
+    "pre-commit>=4.5.1",
+    "django-debug-toolbar>=6.2.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+# Excluir diretórios globalmente
+exclude = [
+    # Controle de versão
+    ".git",
+    ".github",
+
+    # Ambientes virtuais
+    ".venv",
+    "venv",
+    "env",
+
+    # Python
+    "__pycache__",
+    "*.pyc",
+    "*.pyo",
+    "*.pyd",
+    ".Python",
+
+    # Django
+    "migrations",          # Todas as pastas migrations
+    "*/migrations/*",      # Mais explícito
+    "**/migrations/**",    # Recursivo
+    "staticfiles",
+    "static/CACHE",
+    "media",
+
+    # Testes e coverage
+    ".pytest_cache",
+    ".coverage",
+    "htmlcov",
+
+    # IDEs
+    ".vscode",
+    ".idea",
+
+    # Build
+    "build",
+    "dist",
+    "*.egg-info",
+]
+
+[tool.ruff.format]
+quote-style = "single"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+docstring-code-format = true
+
+[tool.ruff.lint]
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # pyflakes
+    "I",      # isort
+    "C90",    # mccabe
+    "UP",     # pyupgrade
+    "N",      # pep8-naming
+    "S",      # bandit (security)
+    "B",      # flake8-bugbear
+    "A",      # flake8-builtins
+    "C4",     # flake8-comprehensions
+    "DJ",     # flake8-django
+    "PIE",    # flake8-pie
+    "T20",    # flake8-print
+    "RET",    # flake8-return
+    "SIM",    # flake8-simplify
+    "ARG",    # flake8-unused-arguments
+    "PTH",    # flake8-use-pathlib
+    "ERA",    # eradicate
+    "PL",     # pylint
+    "RUF",    # ruff-specific
+]
+
+ignore = [
+    "DJ001",  # Django model text field nullable
+    "S101",   # Use of assert
+    "RUF012", # Mutable class attributes
+    "COM812", # trailing comma (conflita com formatter)
+    "ISC001", # single line implicit string concat
+]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]  # Unused imports
+"settings.py" = ["E501", "S105"]  # Line too long
+"*/migrations/*" = ["ALL"]  # Ignorar migrations
+"manage.py" = ["ALL"]  # Ignorar migrations
+
+[tool.ruff.lint.isort]
+known-first-party = ["core", "sales"]
+force-wrap-aliases = true
+split-on-trailing-comma = true
+combine-as-imports = true
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 7
+max-branches = 12

@@ -9,9 +9,6 @@ class BaseModel(models.Model):
     modificado_em = models.DateTimeField(auto_now=True, editable=False, null=False)
     is_ativo = models.BooleanField(default=True, null=False)
 
-    class Meta:
-        abstract = True
-
 
 class Funcionario(BaseModel):
     departamento = models.ForeignKey(
@@ -19,8 +16,37 @@ class Funcionario(BaseModel):
     )
     salario = models.DecimalField(max_digits=10, decimal_places=2, null=False)
     nome = models.CharField(max_length=100)
+    departamento = models.ForeignKey(
+        "Departamento", on_delete=models.RESTRICT, null=False
+    )
+    salario = models.DecimalField(max_digits=10, max_length=2, null=True)
 
     class Meta:
+        # Nome da tabela no banco
+        db_table = "funcionario"
+
+        # Ordenação padrão (queries)
+        ordering = ["-criado_em"]  # mais recente primeiro
+
+        # Nome singular/plural no admin
+        verbose_name = "Funcionario"
+        verbose_name_plural = "Funcionarios"
+
+        # Índices para performance
+        indexes = [
+            models.Index(fields=["nome"]),
+            models.Index(fields=["salario", "-criado_em"]),
+        ]
+
+        # Ou constraints (mais moderno)
+        constraints = [
+            models.UniqueConstraint(
+                fields=["nome", "departamento"],
+                name="unique_nome_departamento",
+            ),
+        ]
+
+        # Gerenciado pelo Django ou não
         managed = True
 
     def __str__(self):

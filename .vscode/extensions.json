@@ -7,6 +7,10 @@
         "batisteo.vscode-django",
         "charliermarsh.ruff",
         "takumii.markdowntable",
-        "yzhang.markdown-all-in-one"
+        "yzhang.markdown-all-in-one",
+        "codezombiech.gitignore",
+        "donjayamanne.githistory",
+        "eamodio.gitlens",
+        "github.remotehub"
     ]
 }
