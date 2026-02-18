@@ -1,8 +1,10 @@
+
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from core import models, serializers
+from core import selectors
 
 class BaseViewSet(viewsets.ModelViewSet):
     """Base ViewSet with common configurations."""
@@ -181,6 +183,25 @@ class ProductViewSet(BaseViewSet):
     search_fields = ['name', 'product_group__name', 'supplier__name']
     ordering_fields = ['id', 'name', 'cost_price', 'sale_price']
     ordering = ['name']
+
+    @action(detail=False, methods=['get'])
+    def get_all_products(self, request):
+        """Custom action to get all products with their groups and suppliers."""
+        products = selectors.get_all_products()
+        serializer = self.get_serializer(products, many=True)
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['get'])
+    def get_paginated_products(self, request):
+        """Custom method to get paginated products with their groups and suppliers."""
+        products = selectors.get_all_products()
+        page = self.paginate_queryset(products)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+
+        serializer = self.get_serializer(products, many=True)
+        return Response(serializer.data)
 
 
 class SaleViewSet(BaseViewSet):
