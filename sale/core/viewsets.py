@@ -1,10 +1,8 @@
-
+from core import models, selectors, serializers
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from core import models, serializers
-from core import selectors
 
 class BaseViewSet(viewsets.ModelViewSet):
     """Base ViewSet with common configurations."""
@@ -12,10 +10,10 @@ class BaseViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         """Override to allow filtering by active status."""
         queryset = super().get_queryset()
-        active = self.request.query_params.get('active', None)
+        active = self.request.query_params.get("active", None)
 
         if active is not None:
-            active_bool = active.lower() in ['true', '1', 'yes']
+            active_bool = active.lower() in ["true", "1", "yes"]
             queryset = queryset.filter(active=active_bool)
 
         return queryset
@@ -26,10 +24,10 @@ class StateViewSet(BaseViewSet):
 
     queryset = models.State.objects.all()
     serializer_class = serializers.StateSerializer
-    filterset_fields = ['name', 'abbreviation', 'active']
-    search_fields = ['name', 'abbreviation']
-    ordering_fields = ['id', 'name', 'abbreviation']
-    ordering = ['name']
+    filterset_fields = ["name", "abbreviation", "active"]
+    search_fields = ["name", "abbreviation"]
+    ordering_fields = ["id", "name", "abbreviation"]
+    ordering = ["name"]
 
 
 class ZoneViewSet(BaseViewSet):
@@ -37,43 +35,43 @@ class ZoneViewSet(BaseViewSet):
 
     queryset = models.Zone.objects.all()
     serializer_class = serializers.ZoneSerializer
-    filterset_fields = ['name', 'active']
-    search_fields = ['name']
-    ordering_fields = ['id', 'name']
-    ordering = ['name']
+    filterset_fields = ["name", "active"]
+    search_fields = ["name"]
+    ordering_fields = ["id", "name"]
+    ordering = ["name"]
 
 
 class CityViewSet(BaseViewSet):
     """ViewSet for City model."""
 
-    queryset = models.City.objects.select_related('state').all()
+    queryset = models.City.objects.select_related("state").all()
     serializer_class = serializers.CitySerializer
-    filterset_fields = ['name', 'state', 'active']
-    search_fields = ['name', 'state__name']
-    ordering_fields = ['id', 'name', 'state__name']
-    ordering = ['name']
+    filterset_fields = ["name", "state", "active"]
+    search_fields = ["name", "state__name"]
+    ordering_fields = ["id", "name", "state__name"]
+    ordering = ["name"]
 
 
 class DistrictViewSet(BaseViewSet):
     """ViewSet for District model."""
 
-    queryset = models.District.objects.select_related('city', 'zone').all()
+    queryset = models.District.objects.select_related("city", "zone").all()
     serializer_class = serializers.DistrictSerializer
-    filterset_fields = ['name', 'city', 'zone', 'active']
-    search_fields = ['name', 'city__name', 'zone__name']
-    ordering_fields = ['id', 'name']
-    ordering = ['name']
+    filterset_fields = ["name", "city", "zone", "active"]
+    search_fields = ["name", "city__name", "zone__name"]
+    ordering_fields = ["id", "name"]
+    ordering = ["name"]
 
 
 class BranchViewSet(BaseViewSet):
     """ViewSet for Branch model."""
 
-    queryset = models.Branch.objects.select_related('district', 'district__city').all()
+    queryset = models.Branch.objects.select_related("district", "district__city").all()
     serializer_class = serializers.BranchSerializer
-    filterset_fields = ['name', 'district', 'active']
-    search_fields = ['name', 'district__name']
-    ordering_fields = ['id', 'name']
-    ordering = ['name']
+    filterset_fields = ["name", "district", "active"]
+    search_fields = ["name", "district__name"]
+    ordering_fields = ["id", "name"]
+    ordering = ["name"]
 
 
 class DepartmentViewSet(BaseViewSet):
@@ -81,10 +79,10 @@ class DepartmentViewSet(BaseViewSet):
 
     queryset = models.Department.objects.all()
     serializer_class = serializers.DepartmentSerializer
-    filterset_fields = ['name', 'active']
-    search_fields = ['name']
-    ordering_fields = ['id', 'name']
-    ordering = ['name']
+    filterset_fields = ["name", "active"]
+    search_fields = ["name"]
+    ordering_fields = ["id", "name"]
+    ordering = ["name"]
 
 
 class MaritalStatusViewSet(BaseViewSet):
@@ -92,55 +90,57 @@ class MaritalStatusViewSet(BaseViewSet):
 
     queryset = models.MaritalStatus.objects.all()
     serializer_class = serializers.MaritalStatusSerializer
-    filterset_fields = ['name', 'active']
-    search_fields = ['name']
-    ordering_fields = ['id', 'name']
-    ordering = ['name']
+    filterset_fields = ["name", "active"]
+    search_fields = ["name"]
+    ordering_fields = ["id", "name"]
+    ordering = ["name"]
 
 
 class CustomerViewSet(BaseViewSet):
     """ViewSet for Customer model."""
 
-    queryset = models.Customer.objects.select_related('district', 'marital_status').all()
+    queryset = models.Customer.objects.select_related(
+        "district", "marital_status"
+    ).all()
     serializer_class = serializers.CustomerSerializer
     filterset_fields = [
-        'name',
-        'gender',
-        'district',
-        'marital_status',
-        'active',
+        "name",
+        "gender",
+        "district",
+        "marital_status",
+        "active",
     ]
-    search_fields = ['name']
-    ordering_fields = ['id', 'name', 'income']
-    ordering = ['name']
+    search_fields = ["name"]
+    ordering_fields = ["id", "name", "income"]
+    ordering = ["name"]
 
 
 class EmployeeViewSet(BaseViewSet):
     """ViewSet for Employee model."""
 
-    queryset =  models.Employee.objects.select_related(
-        'department', 'district', 'marital_status'
+    queryset = models.Employee.objects.select_related(
+        "department", "district", "marital_status"
     ).all()
     serializer_class = serializers.EmployeeSerializer
     filterset_fields = [
-        'name',
-        'gender',
-        'department',
-        'district',
-        'marital_status',
-        'active',
+        "name",
+        "gender",
+        "department",
+        "district",
+        "marital_status",
+        "active",
     ]
-    search_fields = ['name']
-    ordering_fields = ['id', 'name', 'salary', 'admission_date']
-    ordering = ['name']
+    search_fields = ["name"]
+    ordering_fields = ["id", "name", "salary", "admission_date"]
+    ordering = ["name"]
 
-    @action(detail=False, methods=['get'])
+    @action(detail=False, methods=["get"])
     def by_department(self, request):
         """List employees grouped by department."""
-        department_id = request.query_params.get('department_id')
+        department_id = request.query_params.get("department_id")
 
         if not department_id:
-            return Response({'error': 'department_id is required'}, status=400)
+            return Response({"error": "department_id is required"}, status=400)
 
         employees = self.get_queryset().filter(department_id=department_id)
         serializer = self.get_serializer(employees, many=True)
@@ -152,10 +152,10 @@ class ProductGroupViewSet(BaseViewSet):
 
     queryset = models.ProductGroup.objects.all()
     serializer_class = serializers.ProductGroupSerializer
-    filterset_fields = ['name', 'active']
-    search_fields = ['name']
-    ordering_fields = ['id', 'name', 'commission_percentage', 'gain_percentage']
-    ordering = ['name']
+    filterset_fields = ["name", "active"]
+    search_fields = ["name"]
+    ordering_fields = ["id", "name", "commission_percentage", "gain_percentage"]
+    ordering = ["name"]
 
 
 class SupplierViewSet(BaseViewSet):
@@ -163,35 +163,35 @@ class SupplierViewSet(BaseViewSet):
 
     queryset = models.Supplier.objects.all()
     serializer_class = serializers.SupplierSerializer
-    filterset_fields = ['name', 'legal_document', 'active']
-    search_fields = ['name', 'legal_document']
-    ordering_fields = ['id', 'name']
-    ordering = ['name']
+    filterset_fields = ["name", "legal_document", "active"]
+    search_fields = ["name", "legal_document"]
+    ordering_fields = ["id", "name"]
+    ordering = ["name"]
 
 
 class ProductViewSet(BaseViewSet):
     """ViewSet for Product model."""
 
-    queryset = models.Product.objects.select_related('product_group', 'supplier').all()
+    queryset = models.Product.objects.select_related("product_group", "supplier").all()
     serializer_class = serializers.ProductSerializer
     filterset_fields = [
-        'name',
-        'product_group',
-        'supplier',
-        'active',
+        "name",
+        "product_group",
+        "supplier",
+        "active",
     ]
-    search_fields = ['name', 'product_group__name', 'supplier__name']
-    ordering_fields = ['id', 'name', 'cost_price', 'sale_price']
-    ordering = ['name']
+    search_fields = ["name", "product_group__name", "supplier__name"]
+    ordering_fields = ["id", "name", "cost_price", "sale_price"]
+    ordering = ["name"]
 
-    @action(detail=False, methods=['get'])
+    @action(detail=False, methods=["get"])
     def get_all_products(self, request):
         """Custom action to get all products with their groups and suppliers."""
         products = selectors.get_all_products()
         serializer = self.get_serializer(products, many=True)
         return Response(serializer.data)
 
-    @action(detail=False, methods=['get'])
+    @action(detail=False, methods=["get"])
     def get_paginated_products(self, request):
         """Custom method to get paginated products with their groups and suppliers."""
         products = selectors.get_all_products()
@@ -208,23 +208,23 @@ class SaleViewSet(BaseViewSet):
     """ViewSet for Sale model."""
 
     queryset = models.Sale.objects.select_related(
-        'branch', 'customer', 'employee'
-    ).prefetch_related('saleitem_set__product')
+        "branch", "customer", "employee"
+    ).prefetch_related("saleitem_set__product")
 
     filterset_fields = [
-        'date',
-        'branch',
-        'customer',
-        'employee',
-        'active',
+        "date",
+        "branch",
+        "customer",
+        "employee",
+        "active",
     ]
-    search_fields = ['customer__name', 'employee__name']
-    ordering_fields = ['id', 'date']
-    ordering = ['-date']
+    search_fields = ["customer__name", "employee__name"]
+    ordering_fields = ["id", "date"]
+    ordering = ["-date"]
 
     def get_serializer_class(self):
         """Use different serializers for create and other actions."""
-        if self.action == 'create':
+        if self.action == "create":
             return serializers.SaleCreateSerializer
         return serializers.SaleSerializer
 
@@ -232,9 +232,9 @@ class SaleViewSet(BaseViewSet):
 class SaleItemViewSet(BaseViewSet):
     """ViewSet for SaleItem model."""
 
-    queryset = models.SaleItem.objects.select_related('product', 'sale').all()
+    queryset = models.SaleItem.objects.select_related("product", "sale").all()
     serializer_class = serializers.SaleItemSerializer
-    filterset_fields = ['sale', 'product', 'active']
-    search_fields = ['product__name']
-    ordering_fields = ['id', 'quantity']
-    ordering = ['id']
+    filterset_fields = ["sale", "product", "active"]
+    search_fields = ["product__name"]
+    ordering_fields = ["id", "quantity"]
+    ordering = ["id"]

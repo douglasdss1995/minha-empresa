@@ -22,15 +22,15 @@ class BaseSerializer(serializers.ModelSerializer):
     """Base serializer with common fields."""
 
     class Meta:
-        fields = ['id', 'created_at', 'modified_at', 'active']
-        read_only_fields = ['id', 'created_at', 'modified_at']
+        fields = ["id", "created_at", "modified_at", "active"]
+        read_only_fields = ["id", "created_at", "modified_at"]
 
 
-class DimensionSerializer(BaseSerializer):
+class NameBaseSerializer(BaseSerializer):
     """Base serializer for dimension models."""
 
     class Meta(BaseSerializer.Meta):
-        fields = BaseSerializer.Meta.fields + ['name']
+        fields = [BaseSerializer.Meta.fields, "name"]
 
 
 # Serializers simples (apenas leitura de nome)
@@ -39,17 +39,17 @@ class StateListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = State
-        fields = ['id', 'name', 'abbreviation']
+        fields = ["id", "name", "abbreviation"]
 
 
 class CityListSerializer(serializers.ModelSerializer):
     """Serializer for City in list views."""
 
-    state_name = serializers.CharField(source='state.name', read_only=True)
+    state_name = serializers.CharField(source="state.name", read_only=True)
 
     class Meta:
         model = City
-        fields = ['id', 'name', 'state_name']
+        fields = ["id", "name", "state_name"]
 
 
 class ZoneListSerializer(serializers.ModelSerializer):
@@ -57,18 +57,18 @@ class ZoneListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Zone
-        fields = ['id', 'name']
+        fields = ["id", "name"]
 
 
 class DistrictListSerializer(serializers.ModelSerializer):
     """Serializer for District in list views."""
 
-    city_name = serializers.CharField(source='city.name', read_only=True)
-    zone_name = serializers.CharField(source='zone.name', read_only=True)
+    city_name = serializers.CharField(source="city.name", read_only=True)
+    zone_name = serializers.CharField(source="zone.name", read_only=True)
 
     class Meta:
         model = District
-        fields = ['id', 'name', 'city_name', 'zone_name']
+        fields = ["id", "name", "city_name", "zone_name"]
 
 
 class DepartmentListSerializer(serializers.ModelSerializer):
@@ -76,7 +76,7 @@ class DepartmentListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Department
-        fields = ['id', 'name']
+        fields = ["id", "name"]
 
 
 class MaritalStatusListSerializer(serializers.ModelSerializer):
@@ -84,7 +84,7 @@ class MaritalStatusListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = MaritalStatus
-        fields = ['id', 'name']
+        fields = ["id", "name"]
 
 
 class ProductGroupListSerializer(serializers.ModelSerializer):
@@ -92,7 +92,7 @@ class ProductGroupListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ProductGroup
-        fields = ['id', 'name', 'commission_percentage', 'gain_percentage']
+        fields = ["id", "name", "commission_percentage", "gain_percentage"]
 
 
 class SupplierListSerializer(serializers.ModelSerializer):
@@ -100,180 +100,176 @@ class SupplierListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Supplier
-        fields = ['id', 'name', 'legal_document']
+        fields = ["id", "name", "legal_document"]
 
 
 # Serializers completos
-class StateSerializer(DimensionSerializer):
+class StateSerializer(NameBaseSerializer):
     """Serializer for State model."""
 
-    class Meta(DimensionSerializer.Meta):
+    class Meta(NameBaseSerializer.Meta):
         model = State
-        fields = DimensionSerializer.Meta.fields + ['abbreviation']
+        fields = ["id", "name", "abbreviation"]
 
 
-class ZoneSerializer(DimensionSerializer):
+class ZoneSerializer(NameBaseSerializer):
     """Serializer for Zone model."""
 
-    class Meta(DimensionSerializer.Meta):
+    class Meta(NameBaseSerializer.Meta):
         model = Zone
 
 
-class CitySerializer(DimensionSerializer):
+class CitySerializer(NameBaseSerializer):
     """Serializer for City model."""
 
-    state_name = serializers.CharField(source='state.name', read_only=True)
-    state_abbreviation = serializers.CharField(source='state.abbreviation', read_only=True)
+    state_name = serializers.CharField(source="state.name", read_only=True)
+    state_abbreviation = serializers.CharField(
+        source="state.abbreviation", read_only=True
+    )
 
-    class Meta(DimensionSerializer.Meta):
+    class Meta(NameBaseSerializer.Meta):
         model = City
-        fields = DimensionSerializer.Meta.fields + [
-            'state',
-            'state_name',
-            'state_abbreviation',
+        fields = [
+            "state",
+            "state_name",
+            "state_abbreviation",
         ]
 
 
-class DistrictSerializer(DimensionSerializer):
+class DistrictSerializer(NameBaseSerializer):
     """Serializer for District model."""
 
-    city_name = serializers.CharField(source='city.name', read_only=True)
-    zone_name = serializers.CharField(source='zone.name', read_only=True)
+    city_name = serializers.CharField(source="city.name", read_only=True)
+    zone_name = serializers.CharField(source="zone.name", read_only=True)
 
-    class Meta(DimensionSerializer.Meta):
+    class Meta(NameBaseSerializer.Meta):
         model = District
-        fields = DimensionSerializer.Meta.fields + [
-            'city',
-            'city_name',
-            'zone',
-            'zone_name',
+        fields = [
+            "city",
+            "city_name",
+            "zone",
+            "zone_name",
         ]
 
 
-class BranchSerializer(DimensionSerializer):
+class BranchSerializer(NameBaseSerializer):
     """Serializer for Branch model."""
 
-    district_name = serializers.CharField(source='district.name', read_only=True)
-    city_name = serializers.CharField(source='district.city.name', read_only=True)
+    district_name = serializers.CharField(source="district.name", read_only=True)
+    city_name = serializers.CharField(source="district.city.name", read_only=True)
 
-    class Meta(DimensionSerializer.Meta):
+    class Meta(NameBaseSerializer.Meta):
         model = Branch
-        fields = DimensionSerializer.Meta.fields + [
-            'district',
-            'district_name',
-            'city_name',
+        fields = [
+            "district",
+            "district_name",
+            "city_name",
         ]
 
 
-class DepartmentSerializer(DimensionSerializer):
+class DepartmentSerializer(NameBaseSerializer):
     """Serializer for Department model."""
 
-    class Meta(DimensionSerializer.Meta):
+    class Meta(NameBaseSerializer.Meta):
         model = Department
 
 
-class MaritalStatusSerializer(DimensionSerializer):
+class MaritalStatusSerializer(NameBaseSerializer):
     """Serializer for MaritalStatus model."""
 
-    class Meta(DimensionSerializer.Meta):
+    class Meta(NameBaseSerializer.Meta):
         model = MaritalStatus
 
 
-class CustomerSerializer(DimensionSerializer):
+class CustomerSerializer(NameBaseSerializer):
     """Serializer for Customer model."""
 
-    gender_display = serializers.CharField(source='get_gender_display', read_only=True)
-    district_name = serializers.CharField(source='district.name', read_only=True)
-    marital_status_name = serializers.CharField(source='marital_status.name', read_only=True)
+    gender_display = serializers.CharField(source="get_gender_display", read_only=True)
+    district_name = serializers.CharField(source="district.name", read_only=True)
+    marital_status_name = serializers.CharField(
+        source="marital_status.name", read_only=True
+    )
 
-    class Meta(DimensionSerializer.Meta):
+    class Meta(NameBaseSerializer.Meta):
         model = Customer
-        fields = DimensionSerializer.Meta.fields + [
-            'gender',
-            'gender_display',
-            'income',
-            'district',
-            'district_name',
-            'marital_status',
-            'marital_status_name',
+        fields = [
+            "gender",
+            "gender_display",
+            "income",
+            "district",
+            "district_name",
+            "marital_status",
+            "marital_status_name",
         ]
 
 
-class EmployeeSerializer(DimensionSerializer):
+class EmployeeSerializer(NameBaseSerializer):
     """Serializer for Employee model."""
 
-    age = serializers.IntegerField(read_only=True)
-    department_name = serializers.CharField(source='department.name', read_only=True)
-    district_name = serializers.CharField(source='district.name', read_only=True)
-    marital_status_name = serializers.CharField(source='marital_status.name', read_only=True)
+    age = serializers.ReadOnlyField()
+    department_name = serializers.CharField(source="department.name", read_only=True)
+    district_name = serializers.CharField(source="district.name", read_only=True)
+    marital_status_name = serializers.CharField(
+        source="marital_status.name", read_only=True
+    )
 
-    class Meta(DimensionSerializer.Meta):
+    class Meta:
         model = Employee
-        fields = DimensionSerializer.Meta.fields + [
-            'salary',
-            'gender',
-            'admission_date',
-            'birth_date',
-            'age',
-            'department',
-            'department_name',
-            'district',
-            'district_name',
-            'marital_status',
-            'marital_status_name',
-        ]
+        fields = "__all__"
 
 
-class ProductGroupSerializer(DimensionSerializer):
+class ProductGroupSerializer(NameBaseSerializer):
     """Serializer for ProductGroup model."""
 
-    class Meta(DimensionSerializer.Meta):
+    class Meta(NameBaseSerializer.Meta):
         model = ProductGroup
-        fields = DimensionSerializer.Meta.fields + [
-            'commission_percentage',
-            'gain_percentage',
+        fields = [
+            "commission_percentage",
+            "gain_percentage",
         ]
 
 
-class SupplierSerializer(DimensionSerializer):
+class SupplierSerializer(NameBaseSerializer):
     """Serializer for Supplier model."""
 
-    class Meta(DimensionSerializer.Meta):
+    class Meta(NameBaseSerializer.Meta):
         model = Supplier
-        fields = DimensionSerializer.Meta.fields + ['legal_document']
+        fields = ["legal_document"]
 
 
-class ProductSerializer(DimensionSerializer):
+class ProductSerializer(NameBaseSerializer):
     """Serializer for Product model."""
 
-    product_group_name = serializers.CharField(source='product_group.name', read_only=True)
-    supplier_name = serializers.CharField(source='supplier.name', read_only=True)
+    product_group_name = serializers.CharField(
+        source="product_group.name", read_only=True
+    )
+    supplier_name = serializers.CharField(source="supplier.name", read_only=True)
 
-    class Meta(DimensionSerializer.Meta):
+    class Meta(NameBaseSerializer.Meta):
         model = Product
-        fields = DimensionSerializer.Meta.fields + [
-            'cost_price',
-            'sale_price',
-            'product_group',
-            'product_group_name',
-            'supplier',
-            'supplier_name',
+        fields = [
+            "cost_price",
+            "sale_price",
+            "product_group",
+            "product_group_name",
+            "supplier",
+            "supplier_name",
         ]
 
 
 class SaleItemSerializer(BaseSerializer):
     """Serializer for SaleItem model."""
 
-    product_name = serializers.CharField(source='product.name', read_only=True)
+    product_name = serializers.CharField(source="product.name", read_only=True)
 
     class Meta(BaseSerializer.Meta):
         model = SaleItem
         fields = BaseSerializer.Meta.fields + [
-            'quantity',
-            'product',
-            'product_name',
-            'sale',
-            'sale_price',
+            "quantity",
+            "product",
+            "product_name",
+            "sale",
+            "sale_price",
         ]
 
 
@@ -282,28 +278,28 @@ class SaleItemCreateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = SaleItem
-        fields = ['product', 'quantity', 'sale_price']
+        fields = ["product", "quantity", "sale_price"]
 
 
 class SaleSerializer(BaseSerializer):
     """Serializer for Sale model."""
 
-    branch_name = serializers.CharField(source='branch.name', read_only=True)
-    customer_name = serializers.CharField(source='customer.name', read_only=True)
-    employee_name = serializers.CharField(source='employee.name', read_only=True)
-    items = SaleItemSerializer(source='saleitem_set', many=True, read_only=True)
+    branch_name = serializers.CharField(source="branch.name", read_only=True)
+    customer_name = serializers.CharField(source="customer.name", read_only=True)
+    employee_name = serializers.CharField(source="employee.name", read_only=True)
+    items = SaleItemSerializer(source="saleitem_set", many=True, read_only=True)
 
     class Meta(BaseSerializer.Meta):
         model = Sale
         fields = BaseSerializer.Meta.fields + [
-            'date',
-            'branch',
-            'branch_name',
-            'customer',
-            'customer_name',
-            'employee',
-            'employee_name',
-            'items',
+            "date",
+            "branch",
+            "branch_name",
+            "customer",
+            "customer_name",
+            "employee",
+            "employee_name",
+            "items",
         ]
 
 
@@ -314,10 +310,10 @@ class SaleCreateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Sale
-        fields = ['date', 'branch', 'customer', 'employee', 'items', 'active']
+        fields = ["date", "branch", "customer", "employee", "items", "active"]
 
     def create(self, validated_data):
-        items_data = validated_data.pop('items')
+        items_data = validated_data.pop("items")
         sale = Sale.objects.create(**validated_data)
 
         for item_data in items_data:

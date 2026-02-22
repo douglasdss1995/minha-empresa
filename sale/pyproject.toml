@@ -106,6 +106,7 @@ ignore = [
     "COM812", # trailing comma (conflita com formatter)
     "ISC001", # single line implicit string concat
     "ERA001", # Eradicate: Ignore all occurrences of "print"
+    "T201", #
 ]
 
 [tool.ruff.lint.per-file-ignores]
