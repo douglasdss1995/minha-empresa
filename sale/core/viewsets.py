@@ -1,3 +1,4 @@
+from django.db.models import Count
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -84,6 +85,23 @@ class DepartmentViewSet(BaseViewSet):
     search_fields = ["name"]
     ordering_fields = ["id", "name"]
     ordering = ["name"]
+
+    @action(detail=False, methods=["get"])
+    def report_employees_quantity(
+        self,
+        request,
+        *args,
+        **kwargs,
+    ):
+        """Get the number of employees in each department."""
+        # Busca todos os departamentos, utilizando prefetch_related para otimizar a consulta
+        # dos funcionários relacionados
+        departments = (
+            models.Department.objects.prefetch_related("employees")
+            .values("id", "name")
+            .annotate(employees_quantity=Count("employees"))
+        )
+        return Response(list(departments))
 
 
 class MaritalStatusViewSet(BaseViewSet):
