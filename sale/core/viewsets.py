@@ -1,7 +1,8 @@
-from core import models, selectors, serializers
-from rest_framework import viewsets
+from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
+
+from core import filters, models, request_serializers, selectors, serializers, services
 
 
 class BaseViewSet(viewsets.ModelViewSet):
@@ -114,6 +115,50 @@ class CustomerViewSet(BaseViewSet):
     ordering_fields = ["id", "name", "income"]
     ordering = ["name"]
 
+    @action(detail=True, methods=["get"])
+    def sales_report(self, request, pk=None):
+        """
+        Criar um endpoint que retorne um relatório detalhado de vendas para um cliente específico,
+        incluindo:
+            Quantidade total de compras
+            Valor total gasto
+            Ticket médio
+            Produtos N produtos mais comprados
+            Sendo N um parâmetro recebido via API
+
+        GET /api/customers/{id}/sales_report/
+
+        Retorna:
+        - Informações do cliente
+        - Total de compras
+        - Valor total gasto
+        - Ticket médio
+        - Primeira e última compra
+        - Top 10 produtos mais comprados
+        """
+        # Busca o cliente enviado no URL
+        customer = self.get_object()
+        # Valida o parâmetro quantity_top recebido via query params, com valor default de 10
+        request_serializer = request_serializers.CustomerSalesReportSerializer(
+            data=request.query_params
+        )
+        # Valida os dados recebidos, levantando exceção caso sejam inválidos
+        request_serializer.is_valid(raise_exception=True)
+        # Obtém o valor de quantity_top, ou usa o valor default definido no serializer caso
+        # não seja enviado
+        quantity_top = request_serializer.validated_data.get("quantity_top", 10)
+
+        # Gera o relatório de vendas do cliente utilizando a classe de serviço
+        customer_sales_report = services.CustomerSalesReport(
+            customer=customer, quantity_top=quantity_top
+        )
+        # Gera o relatório de vendas do cliente, retornando um dicionário com os dados formatados
+        report_data = customer_sales_report.generate_report()
+
+        # Serializar e retornar
+        serializer = request_serializers.SaleReportSerializer(report_data)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
 
 class EmployeeViewSet(BaseViewSet):
     """ViewSet for Employee model."""
@@ -172,8 +217,10 @@ class SupplierViewSet(BaseViewSet):
 class ProductViewSet(BaseViewSet):
     """ViewSet for Product model."""
 
-    queryset = models.Product.objects.select_related("product_group", "supplier").all()
+    queryset = models.Product.objects.all()
     serializer_class = serializers.ProductSerializer
+    filterset_class = filters.ProductFilter
+
     filterset_fields = [
         "name",
         "product_group",

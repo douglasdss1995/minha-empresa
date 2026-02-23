@@ -25,9 +25,9 @@ Modelos disponíveis (resumo dos campos principais):
 =============================================================================
 """
 
-from django.db.models import Avg, Count, Max, Min, Sum
+from django.db.models import Avg, Count, F, Max, Min, Sum
 
-from core.models import Department, Employee, ProductGroup
+from core.models import Branch, Department, Employee, ProductGroup
 
 
 # =============================================================================
@@ -76,10 +76,10 @@ def exercicio_02() -> None:
 # - quantidade: total de funcionários
 # Considere APENAS funcionários ativos.
 # Imprima o nome do departamento e os valores calculados
-def get_department_salary_stats(department_id: int) -> dict:
+def exercicio_03(department_id: int) -> None:
     department = Department.objects.get(id=department_id)
     print(f"Departamento: {department.name}")
-    return Employee.objects.filter(
+    result = Employee.objects.filter(
         department=department_id,
         active=True,
     ).aggregate(
@@ -89,3 +89,31 @@ def get_department_salary_stats(department_id: int) -> dict:
         maior=Max("salary"),
         quantidade=Count("id"),
     )
+
+    print(f"total: {result.get('total')}")
+    print(f"media: {result.get('media')}")
+    print(f"menor: {result.get('menor')}")
+    print(f"maior: {result.get('maior')}")
+    print(f"quantidade: {result.get('quantidade')}")
+
+
+# =============================================================================
+# Exercício 4
+# =============================================================================
+# Liste a quantidade de vendas e o valor vendido para cada filial
+# Considere APENAS filiais ativas.
+# Imprima o nome da filial, quantidade de vendas e valor total vendido
+def exercicio_04() -> None:
+    result = (
+        Branch.objects.filter(active=True)
+        .annotate(
+            total_vendas=Count("sales"),
+            valor_vendido=Sum(
+                F("sales__sale_items__quantity") * F("sales__sale_items__sale_price")
+            ),
+        )
+        .order_by("-valor_vendido")
+    )
+
+    for item in result:
+        print(f"Filial: {item.name} - Qtd: {item.total_vendas} - Valor: {item.valor_vendido}")

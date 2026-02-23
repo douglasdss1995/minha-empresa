@@ -236,6 +236,19 @@ class SupplierSerializer(NameBaseSerializer):
         model = Supplier
         fields = ["legal_document"]
 
+    def validate_legal_document(value):
+        """Validate legal document."""
+        # Remove special characters
+        clean_value = "".join(filter(str.isdigit, value))
+
+        # Check if it's either CPF (11 digits) or CNPJ (14 digits)
+        if len(clean_value) not in [11, 14]:
+            raise serializers.ValidationError(
+                "Document must have 11 digits (CPF) or 14 digits (CNPJ)"
+            )
+
+        return value
+
 
 class ProductSerializer(NameBaseSerializer):
     """Serializer for Product model."""
@@ -248,6 +261,10 @@ class ProductSerializer(NameBaseSerializer):
     class Meta(NameBaseSerializer.Meta):
         model = Product
         fields = [
+            "id",
+            "created_at",
+            "modified_at",
+            "name",
             "cost_price",
             "sale_price",
             "product_group",
@@ -256,29 +273,45 @@ class ProductSerializer(NameBaseSerializer):
             "supplier_name",
         ]
 
+    def validate(self, attrs):
+        cost_price = attrs.get("cost_price")
+        sale_price = attrs.get("sale_price")
+
+        if cost_price is not None and sale_price is not None:
+            if cost_price <= 0:
+                raise serializers.ValidationError(
+                    "Cost price cannot be negative or zero."
+                )
+            if sale_price <= 0:
+                raise serializers.ValidationError(
+                    "Sale price cannot be negative or zero."
+                )
+            if sale_price < cost_price:
+                raise serializers.ValidationError(
+                    "Sale price cannot be less than cost price."
+                )
+
+        return attrs
+
 
 class SaleItemSerializer(BaseSerializer):
     """Serializer for SaleItem model."""
 
-    product_name = serializers.CharField(source="product.name", read_only=True)
-
     class Meta(BaseSerializer.Meta):
         model = SaleItem
-        fields = BaseSerializer.Meta.fields + [
-            "quantity",
-            "product",
-            "product_name",
-            "sale",
-            "sale_price",
-        ]
+        fields = "__all__"
 
+    def validate_quantity(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("Quantity cannot be zero or negative.")
+        return value
 
-class SaleItemCreateSerializer(serializers.ModelSerializer):
-    """Serializer for creating SaleItem (without sale_id)."""
+    def validate(self, attrs):
+        quantity = attrs["quantity"]
+        if quantity <= 0:
+            raise serializers.ValidationError("Quantity cannot be zero or negative.")
 
-    class Meta:
-        model = SaleItem
-        fields = ["product", "quantity", "sale_price"]
+        return attrs
 
 
 class SaleSerializer(BaseSerializer):
@@ -301,22 +334,3 @@ class SaleSerializer(BaseSerializer):
             "employee_name",
             "items",
         ]
-
-
-class SaleCreateSerializer(serializers.ModelSerializer):
-    """Serializer for creating Sale with items."""
-
-    items = SaleItemCreateSerializer(many=True, write_only=True)
-
-    class Meta:
-        model = Sale
-        fields = ["date", "branch", "customer", "employee", "items", "active"]
-
-    def create(self, validated_data):
-        items_data = validated_data.pop("items")
-        sale = Sale.objects.create(**validated_data)
-
-        for item_data in items_data:
-            SaleItem.objects.create(sale=sale, **item_data)
-
-        return sale

@@ -56,6 +56,7 @@ class Branch(NameBaseModel):
         to="District",
         on_delete=models.RESTRICT,
         db_column="id_district",
+        related_name="branches",
     )
 
     class Meta:
@@ -71,6 +72,7 @@ class City(NameBaseModel):
         to="State",
         on_delete=models.RESTRICT,
         db_column="id_state",
+        related_name="cities",
     )
 
     class Meta:
@@ -101,11 +103,13 @@ class Customer(NameBaseModel):
         to="District",
         on_delete=models.RESTRICT,
         db_column="id_district",
+        related_name="customers",
     )
     marital_status = models.ForeignKey(
         to="MaritalStatus",
         on_delete=models.RESTRICT,
         db_column="id_marital_status",
+        related_name="customers",
     )
 
     class Meta:
@@ -130,11 +134,13 @@ class District(NameBaseModel):
         to="City",
         on_delete=models.RESTRICT,
         db_column="id_city",
+        related_name="districts",
     )
     zone = models.ForeignKey(
         to="Zone",
         on_delete=models.RESTRICT,
         db_column="id_zone",
+        related_name="districts",
     )
 
     class Meta:
@@ -165,16 +171,19 @@ class Employee(NameBaseModel):
         to="Department",
         on_delete=models.RESTRICT,
         db_column="id_department",
+        related_name="employees",
     )
     district = models.ForeignKey(
         District,
         models.RESTRICT,
         db_column="id_district",
+        related_name="employees",
     )
     marital_status = models.ForeignKey(
         to="MaritalStatus",
         on_delete=models.RESTRICT,
         db_column="id_marital_status",
+        related_name="employees",
     )
 
     class Meta:
@@ -228,11 +237,13 @@ class Product(NameBaseModel):
         to="ProductGroup",
         on_delete=models.RESTRICT,
         db_column="id_product_group",
+        related_name="products",
     )
     supplier = models.ForeignKey(
         to="Supplier",
         on_delete=models.RESTRICT,
         db_column="id_supplier",
+        related_name="products",
     )
 
     class Meta:
@@ -277,11 +288,13 @@ class Sale(BaseModel):
         to="Customer",
         on_delete=models.RESTRICT,
         db_column="id_customer",
+        related_name="sales",
     )
     employee = models.ForeignKey(
         to="Employee",
         on_delete=models.RESTRICT,
         db_column="id_employee",
+        related_name="sales",
     )
 
     class Meta:
@@ -302,6 +315,7 @@ class SaleItem(BaseModel):
         to="Product",
         on_delete=models.RESTRICT,
         db_column="id_product",
+        related_name="sale_items",
     )
     sale = models.ForeignKey(
         to="Sale",
@@ -312,8 +326,6 @@ class SaleItem(BaseModel):
     sale_price = models.DecimalField(
         max_digits=16,
         decimal_places=2,
-        blank=True,
-        null=True,
         db_column="sale_price",
     )
 
