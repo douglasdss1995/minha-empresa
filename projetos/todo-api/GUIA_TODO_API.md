@@ -3,12 +3,14 @@
 ## 1. Configuração Inicial do Ambiente
 
 ### 1.1 Criar um diretório para o projeto
+
 ```bash
 mkdir todo-list
 cd todo-list
 ```
 
 ### 1.2 Criar e ativar um ambiente virtual
+
 ```bash
 # Linux/Mac
 python3 -m venv venv
@@ -17,11 +19,6 @@ source venv/bin/activate
 # Windows
 python -m venv venv
 venv\Scripts\activate
-```
-
-### 1.3 Atualizar pip
-```bash
-pip install --upgrade pip
 ```
 
 ## 2. Instalação de Dependências
@@ -34,6 +31,7 @@ pip install python-decouple
 ```
 
 ### Criar arquivo requirements.txt (opcional, para rastreio)
+
 ```bash
 pip freeze > requirements.txt
 ```
@@ -45,6 +43,7 @@ django-admin startproject config .
 ```
 
 **Resultado esperado:**
+
 ```
 todo-list/
 ├── config/
@@ -64,6 +63,7 @@ python manage.py startapp core
 ```
 
 **Resultado esperado:**
+
 ```
 core/
 ├── migrations/
@@ -249,14 +249,15 @@ class TaskTag(BaseModel):
 
 O `BaseModel` é uma classe abstrata que fornece campos comuns a todos os modelos:
 
-| Campo | Tipo | Descrição |
-|-------|------|-----------|
-| `id` | UUID | Identificador único (mais seguro que inteiro sequencial) |
-| `created_at` | DateTimeField | Data de criação (automático) |
-| `updated_at` | DateTimeField | Data da última atualização (automático) |
-| `is_active` | BooleanField | Flag para soft delete (desativação lógica) |
+| Campo        | Tipo          | Descrição                                                |
+| ------------ | ------------- | -------------------------------------------------------- |
+| `id`         | UUID          | Identificador único (mais seguro que inteiro sequencial) |
+| `created_at` | DateTimeField | Data de criação (automático)                             |
+| `updated_at` | DateTimeField | Data da última atualização (automático)                  |
+| `is_active`  | BooleanField  | Flag para soft delete (desativação lógica)               |
 
 **Vantagens:**
+
 - ✅ Padronização em todos os modelos
 - ✅ Índices de banco de dados otimizados
 - ✅ UUID oferece melhor segurança que IDs sequenciais
@@ -265,6 +266,7 @@ O `BaseModel` é uma classe abstrata que fornece campos comuns a todos os modelo
 - ✅ DRY (Don't Repeat Yourself)
 
 **Como usar herança:**
+
 - Todos os modelos herdam de `BaseModel` em vez de `models.Model`
 - Os campos `created_at`, `updated_at` e `is_active` já estão disponíveis
 - Não precisam ser redefinidos em cada modelo
@@ -341,6 +343,7 @@ python manage.py migrate
 O Django cria automaticamente um campo `id` inteiro se não especificarmos um `primary_key`. Como definimos `id` como UUID no `BaseModel`, o Django usará UUID em vez de inteiros sequenciais.
 
 **Para testar:**
+
 ```bash
 # Entrar no shell Django
 python manage.py shell
@@ -352,6 +355,7 @@ print(tag.id)  # Mostrará algo como: 550e8400-e29b-41d4-a716-446655440000
 ```
 
 **⚠️ Importante:**
+
 - UUIDs são mais seguros e escaláveis
 - Não revelam quantos registros existem
 - Perfeitos para APIs públicas
@@ -475,6 +479,7 @@ core/
 ```
 
 **Vantagens dessa separação:**
+
 - ✅ **Separação de responsabilidades** - cada arquivo tem um propósito claro
 - ✅ **Facilita manutenção** - lógica de escrita separada de leitura
 - ✅ **Melhor legibilidade** - código mais organizado
@@ -626,6 +631,7 @@ class TaskViewSet(viewsets.ModelViewSet):
 ### 10.1 Estrutura de Importações
 
 Note que agora importamos serializers de **dois arquivos diferentes**:
+
 ```python
 # Serializers padrão (leitura/GET)
 from core.serializers import TaskDetailSerializer, TagSerializer
@@ -677,22 +683,24 @@ from core.models import Task, Tag, TaskTag
 
 @admin.register(Tag)
 class TagAdmin(admin.ModelAdmin):
-    list_display = ['name', 'description', 'created_at']
-    search_fields = ['name']
-    list_filter = ['created_at']
+    list_display = ["name", "description", "created_at"]
+    search_fields = ["name"]
+    list_filter = ["created_at"]
 
 
-@admin.register(TaskTag)
 class TaskTagInline(admin.TabularInline):
+    """Inline para editar TaskTags dentro de Task"""
+
     model = TaskTag
 
 
 @admin.register(Task)
 class TaskAdmin(admin.ModelAdmin):
-    list_display = ['title', 'status', 'priority', 'due_date', 'created_at']
-    list_filter = ['status', 'priority', 'created_at']
-    search_fields = ['title', 'description']
+    list_display = ["title", "status", "priority", "due_date", "created_at"]
+    list_filter = ["status", "priority", "created_at"]
+    search_fields = ["title", "description"]
     inlines = [TaskTagInline]
+
 ```
 
 ## 13. Testar a API
@@ -711,6 +719,7 @@ copy .env.example .env
 ```
 
 Depois, editar o arquivo `.env` e configurar:
+
 ```env
 DEBUG=True          # True em desenvolvimento, False em produção
 SECRET_KEY=gerar-uma-nova-chave-segura
@@ -719,6 +728,7 @@ DATABASE_URL=sqlite:///db.sqlite3
 ```
 
 **Para gerar uma SECRET_KEY segura:**
+
 ```bash
 python manage.py shell
 >>> from django.core.management.utils import get_random_secret_key
@@ -726,11 +736,13 @@ python manage.py shell
 ```
 
 ### 13.1 Iniciar o servidor
+
 ```bash
 python manage.py runserver
 ```
 
 ### 13.2 Criar um superusuário (opcional para admin)
+
 ```bash
 python manage.py createsuperuser
 ```
@@ -738,6 +750,7 @@ python manage.py createsuperuser
 ### 13.3 Exemplos de requisições
 
 #### Criar uma Tag
+
 ```bash
 curl -X POST http://localhost:8000/api/tags/ \
   -H "Content-Type: application/json" \
@@ -745,11 +758,13 @@ curl -X POST http://localhost:8000/api/tags/ \
 ```
 
 #### Listar todas as Tags
+
 ```bash
 curl http://localhost:8000/api/tags/
 ```
 
 #### Criar uma Task com múltiplas Tags
+
 ```bash
 curl -X POST http://localhost:8000/api/tasks/ \
   -H "Content-Type: application/json" \
@@ -765,6 +780,7 @@ curl -X POST http://localhost:8000/api/tasks/ \
 ```
 
 **Resposta esperada:**
+
 ```json
 {
   "id": "650e8400-e29b-41d4-a716-446655440000",
@@ -782,7 +798,10 @@ curl -X POST http://localhost:8000/api/tasks/ \
       "updated_at": "2024-01-15T10:30:00Z"
     }
   ],
-  "tag_list": ["550e8400-e29b-41d4-a716-446655440000", "550e8400-e29b-41d4-a716-446655440001"],
+  "tag_list": [
+    "550e8400-e29b-41d4-a716-446655440000",
+    "550e8400-e29b-41d4-a716-446655440001"
+  ],
   "is_active": true,
   "created_at": "2024-01-15T10:35:00Z",
   "updated_at": "2024-01-15T10:35:00Z",
@@ -792,37 +811,44 @@ curl -X POST http://localhost:8000/api/tasks/ \
 ```
 
 #### Listar Tasks com Paginação
+
 ```bash
 curl http://localhost:8000/api/tasks/?page=1
 ```
 
 #### Filtrar Tasks por Status
+
 ```bash
 curl http://localhost:8000/api/tasks/?status=pending
 ```
 
 #### Filtrar Tasks por Tags
+
 ```bash
 curl http://localhost:8000/api/tasks/?tags=1&tags=2
 ```
 
 #### Filtrar Tasks por Prioridade
+
 ```bash
 curl http://localhost:8000/api/tasks/?priority_gte=1
 ```
 
 #### Buscar Tasks por Título
+
 ```bash
 curl http://localhost:8000/api/tasks/?search=Django
 ```
 
 #### Marcar Tarefa como Concluída
+
 ```bash
 curl -X POST http://localhost:8000/api/tasks/650e8400-e29b-41d4-a716-446655440000/complete/ \
   -H "Content-Type: application/json"
 ```
 
 #### Atualizar Tarefa com Novas Tags
+
 ```bash
 curl -X PUT http://localhost:8000/api/tasks/650e8400-e29b-41d4-a716-446655440000/ \
   -H "Content-Type: application/json" \
@@ -875,15 +901,15 @@ todo-list/
 
 ### 15.1 Arquivo por Arquivo
 
-| Arquivo | Responsabilidade |
-|---------|------------------|
-| `models.py` | Definição dos modelos (Task, Tag, TaskTag) com BaseModel |
-| `serializers.py` | Serializers padrão para **leitura** e resposta de API |
+| Arquivo                  | Responsabilidade                                           |
+| ------------------------ | ---------------------------------------------------------- |
+| `models.py`              | Definição dos modelos (Task, Tag, TaskTag) com BaseModel   |
+| `serializers.py`         | Serializers padrão para **leitura** e resposta de API      |
 | `request_serializers.py` | Serializers customizados para **escrita** (POST/PUT/PATCH) |
-| `views.py` | ViewSets que orquestram a lógica de negócio |
-| `filters.py` | Filters customizados para buscas avançadas |
-| `urls.py` | Rotas da API |
-| `admin.py` | Configuração do painel administrativo |
+| `views.py`               | ViewSets que orquestram a lógica de negócio                |
+| `filters.py`             | Filters customizados para buscas avançadas                 |
+| `urls.py`                | Rotas da API                                               |
+| `admin.py`               | Configuração do painel administrativo                      |
 
 ## 16. Dicas Importantes
 
@@ -923,11 +949,13 @@ SECRET_KEY = 'abc123xyz'
 ```
 
 **Ordem de busca do config():**
+
 1. Variáveis de ambiente do sistema
 2. Arquivo `.env`
 3. Valor padrão fornecido
 
 **Comandos úteis:**
+
 ```bash
 # Gerar SECRET_KEY
 python manage.py shell
@@ -938,6 +966,7 @@ python manage.py shell
 ### 16.0.1 Sobre o BaseModel
 
 **Por que usar UUID em vez de ID inteiro?**
+
 ```python
 # ❌ Ruim - ID sequencial revela informações
 GET /api/tasks/1, /api/tasks/2, /api/tasks/3
@@ -947,6 +976,7 @@ GET /api/tasks/550e8400-e29b-41d4-a716-446655440000
 ```
 
 **Implementar Soft Delete (usando is_active):**
+
 ```python
 # Nos ViewSets, filtrar apenas registros ativos
 class TaskViewSet(viewsets.ModelViewSet):
@@ -961,6 +991,7 @@ def perform_destroy(self, instance):
 
 **Adicionar novos campos ao BaseModel:**
 Se precisar adicionar campos extras a todos os modelos:
+
 ```python
 class BaseModel(models.Model):
     id = models.UUIDField(...)
@@ -974,20 +1005,24 @@ class BaseModel(models.Model):
 ```
 
 ### 16.1 Paginação
+
 - A paginação é configurada por padrão com 10 itens por página
 - Modificar em `settings.py` na chave `PAGE_SIZE`
 
 ### 16.2 Filters
+
 - `django-filters` permite filtros complexos
 - Combine com `SearchFilter` para busca textual
 - Use `OrderingFilter` para ordenação
 
 ### 16.3 Serializers Dinâmicos
+
 - `TaskCreateUpdateSerializer` para POST/PUT
 - `TaskDetailSerializer` para GET
 - Melhora a performance e clareza da API
 
 ### 16.4 Performance
+
 - Use `prefetch_related()` para relações Many-to-Many
 - Use `select_related()` para Foreign Keys
 - Considere adicionar cache com `@cache_page(60 * 5)` em views
@@ -995,6 +1030,7 @@ class BaseModel(models.Model):
 ### 16.4.1 Queries Eficientes com BaseModel
 
 **Usando os índices:**
+
 ```python
 # ✅ Rápido - Usa índice criado no BaseModel
 tasks = Task.objects.filter(status='pending', is_active=True).order_by('-created_at')
@@ -1004,6 +1040,7 @@ tasks = Task.objects.filter(created_at__gte='2024-01-01')
 ```
 
 **Implementar filtros globais de is_active:**
+
 ```python
 # Criar um Manager customizado
 class ActiveManager(models.Manager):
@@ -1043,6 +1080,7 @@ request_serializers.py
 ```
 
 **Padrão de uso no ViewSet:**
+
 ```python
 def get_serializer_class(self):
     """Retorna serializer apropriado para cada ação"""
@@ -1056,10 +1094,12 @@ def get_serializer_class(self):
 ```
 
 **Estrutura ideal:**
+
 - `serializers.py`: Serializers de **leitura** e **resposta** (GET, detalhes)
 - `request_serializers.py`: Serializers com **lógica de escrita** (POST, PUT, PATCH)
 
 ### 16.5 Validação Customizada
+
 Para adicionar validações customizadas, use `validate_field_name()` nos serializers:
 
 ```python

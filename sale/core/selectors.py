@@ -14,6 +14,19 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
+from core.models import (
+    Branch,
+    Customer,
+    Department,
+    Employee,
+    Product,
+    ProductGroup,
+    Sale,
+    SaleItem,
+    State,
+    Supplier,
+    Zone,
+)
 from django.db.models import (
     Avg,
     Case,
@@ -29,25 +42,9 @@ from django.db.models import (
     Value,
     When,
 )
-from django.db.models.fields import (
-    CharField,
-    DecimalField as DecimalFieldType,
-)
+from django.db.models.fields import CharField
+from django.db.models.fields import DecimalField as DecimalFieldType
 from django.db.models.functions import ExtractYear
-
-from core.models import (
-    Branch,
-    Customer,
-    Department,
-    Employee,
-    Product,
-    ProductGroup,
-    Sale,
-    SaleItem,
-    State,
-    Supplier,
-    Zone,
-)
 
 
 # =============================================================================

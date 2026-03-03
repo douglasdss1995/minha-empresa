@@ -87,12 +87,7 @@ class DepartmentViewSet(BaseViewSet):
     ordering = ["name"]
 
     @action(detail=False, methods=["get"])
-    def report_employees_quantity(
-        self,
-        request,
-        *args,
-        **kwargs,
-    ):
+    def report_employees_quantity(self, request, *args, **kwargs):
         """Get the number of employees in each department."""
         # Busca todos os departamentos, utilizando prefetch_related para otimizar a consulta
         # dos funcionários relacionados

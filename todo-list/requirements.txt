@@ -1,7 +1,25 @@
-asgiref==3.11.1
+# Django e DRF
 Django==6.0.2
-django-filter==25.2
 djangorestframework==3.16.1
+django-filter==25.2
 python-decouple==3.8
+asgiref==3.11.1
 sqlparse==0.5.5
 tzdata==2025.3
+
+# Documentação da API
+drf-spectacular==0.28.0
+
+# PostgreSQL
+psycopg2-binary==2.9.10
+
+# Celery (tarefas assíncronas)
+celery==5.5.0
+redis==5.2.1
+django-celery-results==2.5.1
+django-celery-beat==2.7.0
+
+# Django Channels (WebSockets)
+channels==4.2.0
+channels-redis==4.2.0
+daphne==4.1.2

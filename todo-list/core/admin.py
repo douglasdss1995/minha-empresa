@@ -1,6 +1,5 @@
-from django.contrib import admin
-
 from core.models import Tag, Task, TaskTag
+from django.contrib import admin
 
 
 @admin.register(Tag)
@@ -12,6 +11,7 @@ class TagAdmin(admin.ModelAdmin):
 
 class TaskTagInline(admin.TabularInline):
     """Inline para editar TaskTags dentro de Task"""
+
     model = TaskTag
 
 

@@ -27,7 +27,7 @@ Modelos disponíveis (resumo dos campos principais):
 
 from django.db.models import Avg, Count, F, Max, Min, Sum
 
-from core.models import Branch, Department, Employee, ProductGroup
+from core.models import Branch, Department, Employee, Product
 
 
 # =============================================================================
@@ -38,14 +38,20 @@ from core.models import Branch, Department, Employee, ProductGroup
 # produtos cada um possui.
 # Imprima o nome do grupo de produtos e a quantidade de produtos
 def exercicio_01() -> None:
+    # result = (
+    #     ProductGroup.objects.filter(active=True)
+    #     .annotate(total_produtos=Count("product"))
+    #     .order_by("-total_produtos")
+    # )
+
     result = (
-        ProductGroup.objects.filter(active=True)
-        .annotate(total_produtos=Count("product"))
-        .order_by("-total_produtos")
+        Product.objects.filter(product_group__active=True)
+        .values(name=F("product_group__name"))
+        .annotate(total=Count("id"))
     )
 
     for item in result:
-        print(f"Grupo: {item.name} - Quantidade: {item.total_produtos}")
+        print(f"Grupo: {item.name} - Quantidade: {item.total}")
 
 
 # =============================================================================
@@ -116,4 +122,6 @@ def exercicio_04() -> None:
     )
 
     for item in result:
-        print(f"Filial: {item.name} - Qtd: {item.total_vendas} - Valor: {item.valor_vendido}")
+        print(
+            f"Filial: {item.name} - Qtd: {item.total_vendas} - Valor: {item.valor_vendido}"
+        )
