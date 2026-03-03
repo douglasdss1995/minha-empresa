@@ -114,6 +114,7 @@ ignore = [
 "settings.py" = ["E501", "S105"]  # Line too long
 "*/migrations/*" = ["ALL"]  # Ignorar migrations
 "manage.py" = ["ALL"]  # Ignorar migrations
+"*/apps.py" = ["ALL"]  # Ignorar mutable class attributes
 
 [tool.ruff.lint.isort]
 known-first-party = ["core", "sales"]
